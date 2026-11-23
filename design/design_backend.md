@@ -46,8 +46,8 @@ relationships/
 │   ├── relationships.json
 │   ├── clusters.json
 │   ├── relationship_types.json
-│   └── images/                 # entity images, served statically
-│       ├── <uuid>.png
+│   └── images/                 # entity images (JPEG), served statically
+│       ├── <filename>.jpg
 │       └── ...
 ├── server/
 │   ├── src/
@@ -88,7 +88,7 @@ interface Entity {
   id: string;          // UUID, primary key
   name: string;
   description: string;
-  image: string | null; // relative URL/path under the images route, e.g. "images/<uuid>.png"; null if none
+  image: string | null; // image filename (independent of the id), e.g. "alice.jpg"; null if none
   cluster: string;      // UUID referencing a Cluster.id
 }
 ```
@@ -228,7 +228,7 @@ Entity:
   "id": "6f1c…",
   "name": "Alice",
   "description": "…",
-  "image": "/images/6f1c….png",  // absolute path on this server, or null
+  "image": "/images/alice.jpg",  // absolute path on this server, or null
   "cluster": "a9b2…"
 }
 ```
@@ -273,10 +273,13 @@ The individual resource endpoints remain available for later fine-grained use.
 ### 6.4 Image serving
 
 - Images are served as static files from `data/images/` under the `/images`
-  route via `express.static`, with long-lived `Cache-Control` headers (images are
-  immutable per uuid filename).
+  route via `express.static`. Image files are JPEGs. Each `Entity.image` holds
+  the image filename (a separate string, not derived from the entity id); the
+  same image may be referenced by more than one entity. `Cache-Control` is set
+  to a moderate max-age with revalidation, since a filename's content could be
+  replaced during editing.
 - `Entity.image` in API responses is rewritten to an absolute server path
-  (`/images/<file>`) so the UI can use it directly in an `<img src>`.
+  (`/images/<filename>`) so the UI can use it directly in an `<img src>`.
 - Missing image files are not fatal: the entity is returned with the path as
   stored; the UI handles a broken/absent image by rendering the card without one.
 
@@ -307,7 +310,7 @@ GET /api/graph
     → dataRepository.getGraph()
       → reads in-memory caches (entities, relationships, clusters, types)
       → decorates clusters/types with color.hex
-      → rewrites entity.image → /images/<file>
+      → rewrites entity.image → /images/<filename>
     ← assembled payload
   ← 200 JSON
 ```
@@ -357,15 +360,19 @@ The React app (separate package) calls `http://localhost:3001/api/graph` in dev;
 in a later combined build the server can additionally serve the built React
 bundle statically.
 
-## 12. Open Questions / Assumptions
+## 12. Resolved Decisions & Remaining Items
 
-- **Image naming** — assumed `<entity-uuid>.<ext>` so the image file is derivable
-  from the entity; the design stores the image as a URL on the entity, which this
-  design honors (the stored value wins, derivation is only a convention).
-- **Color range** — assumed 0–255 per RGB component; validated as such.
-- **Cluster-as-entity** — assumed the UI, not the backend, merges the `Cluster`
-  row (color) with its matching `Entity` row (name/image). Backend keeps them as
-  separate tables sharing a UUID.
+Resolved (per review):
+
+- **Image naming** — `Entity.image` is an independent filename string (not
+  derived from the entity id); files are JPEGs served from `data/images/`.
+- **Color range** — 0–255 per RGB component, validated as such.
+- **Cluster-as-entity** — the UI merges the `Cluster` row (color) with its
+  matching `Entity` row (name/image) by shared UUID; the backend keeps the two
+  tables separate.
+
+Remaining:
+
 - **Write support timing** — deferred; §5.4 sketches the approach so v1 choices
   don't block it.
 ```
