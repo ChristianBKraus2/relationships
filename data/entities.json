@@ -1,0 +1,23 @@
+[
+  {
+    "id": "e1a2b3c4-0001-4a10-9b00-000000000001",
+    "name": "Shali",
+    "description": "Völva and seeress of the Raven clan. The runes painted across her face are said to open her eyes to the threads of fate, and the carved staff on her shoulder is both walking-stick and channel for her galdr. She reads the marsh-waters for omens and counsels the war-band before every raid.",
+    "image": "Priesterin_Shali.jpg",
+    "cluster": "c1000000-0000-4000-8000-0000000000a9"
+  },
+  {
+    "id": "e1a2b3c4-0002-4a20-9b00-000000000002",
+    "name": "Ragnar Sturlason",
+    "description": "Sworn shield of the Raven clan and veteran of a dozen crossings. His horned helm and fur-lined harness mark him as a leader of the front rank. Fierce in the shield-wall yet bound by oath to guard the clan's seeress, he trusts Shali's visions more than his own axe.",
+    "image": "Wikinger.jpg",
+    "cluster": "c1000000-0000-4000-8000-0000000000a9"
+  },
+  {
+    "id": "c1000000-0000-4000-8000-0000000000a9",
+    "name": "The Raven Council",
+    "description": "The seer-clan both Shali and Ragnar are sworn to. Its emblem — the all-seeing eye wreathed in gilded runes — marks a council of völur and oath-warriors who read fate and defend the fjord. The sigil is raised on every longship's sail and burned into the shields of the front rank.",
+    "image": "DelphiCouncil.png",
+    "cluster": "c1000000-0000-4000-8000-0000000000a9"
+  }
+]

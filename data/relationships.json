@@ -1,0 +1,20 @@
+[
+  {
+    "from": "e1a2b3c4-0002-4a20-9b00-000000000002",
+    "to": "e1a2b3c4-0001-4a10-9b00-000000000001",
+    "type": "protects",
+    "unidirectional": true
+  },
+  {
+    "from": "e1a2b3c4-0001-4a10-9b00-000000000001",
+    "to": "c1000000-0000-4000-8000-0000000000a9",
+    "type": "memberOf",
+    "unidirectional": true
+  },
+  {
+    "from": "e1a2b3c4-0002-4a20-9b00-000000000002",
+    "to": "c1000000-0000-4000-8000-0000000000a9",
+    "type": "memberOf",
+    "unidirectional": true
+  }
+]

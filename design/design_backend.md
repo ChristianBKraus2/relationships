@@ -46,8 +46,9 @@ relationships/
 │   ├── relationships.json
 │   ├── clusters.json
 │   ├── relationship_types.json
-│   └── images/                 # entity images (JPEG), served statically
+│   └── images/                 # entity images (JPEG or PNG), served statically
 │       ├── <filename>.jpg
+│       ├── <filename>.png
 │       └── ...
 ├── server/
 │   ├── src/
@@ -273,7 +274,9 @@ The individual resource endpoints remain available for later fine-grained use.
 ### 6.4 Image serving
 
 - Images are served as static files from `data/images/` under the `/images`
-  route via `express.static`. Image files are JPEGs. Each `Entity.image` holds
+  route via `express.static`. Supported image formats are **JPEG (`.jpg`,
+  `.jpeg`) and PNG (`.png`)**; `express.static` sets the correct `Content-Type`
+  from the file extension automatically. Each `Entity.image` holds
   the image filename (a separate string, not derived from the entity id); the
   same image may be referenced by more than one entity. `Cache-Control` is set
   to a moderate max-age with revalidation, since a filename's content could be
@@ -365,7 +368,8 @@ bundle statically.
 Resolved (per review):
 
 - **Image naming** — `Entity.image` is an independent filename string (not
-  derived from the entity id); files are JPEGs served from `data/images/`.
+  derived from the entity id); files are JPEG (`.jpg`/`.jpeg`) or PNG (`.png`),
+  served from `data/images/`.
 - **Color range** — 0–255 per RGB component, validated as such.
 - **Cluster-as-entity** — the UI merges the `Cluster` row (color) with its
   matching `Entity` row (name/image) by shared UUID; the backend keeps the two
