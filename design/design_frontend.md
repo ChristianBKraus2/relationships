@@ -11,7 +11,7 @@ allow dragging cards. No editing of data.
 In scope for v1:
 
 - Fetch the graph from the backend (`GET /api/graph`) and render it.
-- One card per entity (name, image, description), colored by its cluster.
+- One card per entity (name, image, description), colored by its node type.
 - Relationship lines drawn center-to-center **behind** the cards, colored by
   relationship type, with an arrowhead at the target for unidirectional
   relationships.
@@ -32,7 +32,7 @@ Out of scope for v1 (designed around, not implemented):
 | Build / dev | Vite | Fast dev server + HMR; default origin `http://localhost:5173` matches the backend CORS default. |
 | Data fetching | TanStack Query (React Query) | Caching, loading/error states, easy refetch; small and well-suited to a single aggregate call. |
 | Rendering | HTML DOM cards over an SVG line layer | Cards are rich HTML (image + wrapped text); SVG gives crisp lines, arrowheads, and easy coordinate math. See §4. |
-| Styling | CSS Modules | Scoped styles; dynamic cluster/type colors applied via inline `style`/CSS custom properties. |
+| Styling | CSS Modules | Scoped styles; dynamic node-type / relationship-type colors applied via inline `style`/CSS custom properties. |
 | State | React local state + a small reducer/store for positions | Positions are UI-only state; no global store needed in v1 (see §6). |
 | Testing | Vitest + React Testing Library | TS-native, component + interaction tests. |
 
@@ -57,8 +57,9 @@ the card/line visuals the design calls for. §11 revisits this if requirements g
 Responsibilities:
 
 - **GraphView** — calls `useGraph()` (React Query), handles loading/error/empty,
-  builds lookup maps (clusters by id, types by `type`), and computes the initial
-  layout. Passes a normalized, render-ready model to `Canvas`.
+  builds lookup maps (node types by `type`, relationship types by `type`), and
+  computes the initial layout. Passes a normalized, render-ready model to
+  `Canvas`.
 - **Canvas** — owns the coordinate space and the drag interaction; holds the
   `positions` state (entity id → `{x, y}`); renders the two layers.
 - **RelationshipLayer** — a single `<svg>` sized to the canvas, containing all
@@ -95,8 +96,8 @@ Per [design.md](design.md): default size **300 px wide × 400 px tall**.
 Layout (top to bottom):
 
 ```
-┌───────────────────────────┐  ← 2px border in cluster color
-│  Header: entity.name      │  ← header bg/text in cluster color
+┌───────────────────────────┐  ← 2px border in node-type color
+│  Header: entity.name      │  ← header bg/text in node-type color
 ├───────────────────────────┤
 │                           │
 │        <img>              │  ← upper body: entity image
@@ -108,11 +109,11 @@ Layout (top to bottom):
 └───────────────────────────┘
 ```
 
-- **Header** — `entity.name`. Background filled with the cluster color; text color
-  chosen for contrast (see §8). Fixed header height (e.g. 48 px).
-- **Body border** — the card's outer border uses the cluster color, satisfying
+- **Header** — `entity.name`. Background filled with the node-type color; text
+  color chosen for contrast (see §8). Fixed header height (e.g. 48 px).
+- **Body border** — the card's outer border uses the node-type color, satisfying
   "the header and the boundary of the body is displayed in the color of the
-  corresponding cluster."
+  corresponding node type."
 - **Image** — `/images/<filename>` from the API (already an absolute server path).
   Occupies the upper body region; `object-fit: cover` to fill without distortion.
   If `entity.image` is `null` or the image fails to load, render a neutral
@@ -121,9 +122,9 @@ Layout (top to bottom):
 - **Description** — `entity.description` in the lower body; overflow clipped or
   scrolled so the card keeps its fixed size.
 
-Color source: the entity's `cluster` id → looked up in the `clusters` map →
-`cluster.color.hex` (the backend already provides `.hex`). Applied via a CSS
-custom property on the card root: `style={{ '--cluster-color': hex }}`.
+Color source: the entity's `type` → looked up in the `nodeTypes` map →
+`nodeType.color.hex` (the backend already provides `.hex`). Applied via a CSS
+custom property on the card root: `style={{ '--node-color': hex }}`.
 
 The card size is defined as a constant (`CARD_WIDTH = 300`, `CARD_HEIGHT = 400`)
 shared with the layout and line-geometry math so "center" is computed
@@ -206,12 +207,12 @@ Notes:
 ```
 GraphView mount
   → useGraph()  →  GET /api/graph
-      ← { entities, relationships, clusters, relationshipTypes }
-  → build maps: clustersById, typesByType
+      ← { entities, relationships, nodeTypes, relationshipTypes }
+  → build maps: nodeTypesByType, relationshipTypesByType
   → compute initial positions (grid)  → Canvas INIT
   → render Canvas
         RelationshipLayer: lines from positions + type colors
-        CardLayer: EntityCard per entity + cluster colors + image URL
+        CardLayer: EntityCard per entity + node-type colors + image URL
 
 User drags a card
   → Canvas MOVE(entityId, x, y)
@@ -232,10 +233,10 @@ types are shared with / mirror the backend response shapes in
 ## 10. Styling & Theming
 
 - CSS Modules per component; dynamic colors injected via inline CSS custom
-  properties (`--cluster-color`, `--relationship-color`).
-- **Contrast** — header text color is derived from the cluster color's perceived
-  luminance (dark text on light clusters, light text on dark) so names stay
-  readable regardless of cluster color.
+  properties (`--node-color`, `--relationship-color`).
+- **Contrast** — header text color is derived from the node-type color's perceived
+  luminance (dark text on light colors, light text on dark) so names stay
+  readable regardless of node-type color.
 - Base layout (canvas background, card shadow, header font) in a small global
   stylesheet / CSS variables.
 
@@ -270,7 +271,7 @@ web/
     │   ├── client.ts            # base URL (http://localhost:3001), fetch helper
     │   └── graph.ts             # getGraph() + response types
     ├── model/
-    │   ├── types.ts             # Entity, Relationship, Cluster, RelationshipType
+    │   ├── types.ts             # Entity (node), Relationship (edge), NodeType, RelationshipType
     │   └── layout.ts            # grid initial-layout, geometry (center, edge clip)
     ├── components/
     │   ├── GraphView.tsx

@@ -2,44 +2,50 @@
 
 ## Data Model
 
-### Entity
+The model is a knowledge graph: **nodes** (entities) connected by **edges**
+(relationships). Each node has a **node type** and each edge has a
+**relationship type**; the color used to display a node or an edge is defined by
+its type in a separate lookup table.
+
+### Node (Entity)
 
 | Fieldname | Key | Type | Description |
 |-----------|-----|------|-------------|
-| ID | X | String | ID might be an UUID
-| Name | | String | 
-| Description | | String |
-| Image | | URL
-| Cluster | | String | ID of the cluster
+| ID | X | String | ID, a UUID |
+| Type | | NodeType | Node type: Person, Organization or Location |
+| Name | | String | |
+| Description | | String | |
+| Image | | String | Image filename (JPEG or PNG) |
 
-Each entity belongs to a cluster. The cluter itself has an entry in this table and an entry in the cluster table to define the color. The UUIDs are equal.
+Each node is of exactly one node type. The node type determines the display
+color (see NodeType table).
 
-### Relationship
-
-| Fieldname | Key | Type | Description |
-|-----------|-----|------|-------------|
-| From | X | UUID | Form Entiy |
-| To | X | UUID | To Entity
-| Type | X | RelationshipType | Type of Relationship
-| Unidirectional | | Boolean | Unidirectional or Bidirectional 
-
-### Cluster
+### Relationship (Edge)
 
 | Fieldname | Key | Type | Description |
 |-----------|-----|------|-------------|
-| ID | X | UUID | ID of Cluster |
-| ColorR | | Int | RGB-Color - Red 
-| ColorG | | Int | RGB-Color - Green 
-| ColorB | | Int | RGB-Color - Blue 
+| From | X | UUID | From node |
+| To | X | UUID | To node |
+| Type | X | RelationshipType | Type of relationship |
+| Unidirectional | | Boolean | Unidirectional or bidirectional |
+
+### NodeType
+
+| Fieldname | Key | Type | Description |
+|-----------|-----|------|-------------|
+| Type | X | NodeType | Node type (Person, Organization, Location) |
+| ColorR | | Int | RGB-Color - Red |
+| ColorG | | Int | RGB-Color - Green |
+| ColorB | | Int | RGB-Color - Blue |
 
 ### RelationshipType
 
 | Fieldname | Key | Type | Description |
 |-----------|-----|------|-------------|
 | Type | X | RelationshipType | Type |
-| ColorR | | Int | RGB-Color - Red 
-| ColorG | | Int | RGB-Color - Green 
-| ColorB | | Int | RGB-Color - Blue 
+| ColorR | | Int | RGB-Color - Red |
+| ColorG | | Int | RGB-Color - Green |
+| ColorB | | Int | RGB-Color - Blue |
 
 ## Persistency
 
@@ -67,7 +73,7 @@ In the canvas we draw one card per entity. This card displays:
 - the image of the entity in the upper part of the body
 - the description of the entity in the lower part of the body
 
-The header and the boundary of the body is displayed in the color of the corresponding cluster.
+The header and the boundary of the body is displayed in the color of the corresponding node type.
 
 The cards have a default overall size height 400 pixels and  width 300 pixels.
 
