@@ -1,1 +1,22 @@
+# Images are large binary files — keep them out of the repo.
+# Add specific images back with: git add -f data/images/<file>
 data/images/*
+
+# Node
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
