@@ -16,5 +16,11 @@
     "to": "c1000000-0000-4000-8000-0000000000a9",
     "type": "memberOf",
     "unidirectional": true
+  },
+  {
+    "from": "c1000000-0000-4000-8000-0000000000a9",
+    "to": "d1000000-0000-4000-8000-0000000000f1",
+    "type": "locatedIn",
+    "unidirectional": true
   }
 ]

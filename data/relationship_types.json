@@ -10,5 +10,11 @@
     "colorR": 70,
     "colorG": 130,
     "colorB": 180
+  },
+  {
+    "type": "locatedIn",
+    "colorR": 147,
+    "colorG": 112,
+    "colorB": 219
   }
 ]

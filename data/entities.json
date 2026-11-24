@@ -19,5 +19,12 @@
     "name": "The Raven Council",
     "description": "The seer-clan both Shali and Ragnar are sworn to. Its emblem — the all-seeing eye wreathed in gilded runes — marks a council of völur and oath-warriors who read fate and defend the fjord. The sigil is raised on every longship's sail and burned into the shields of the front rank.",
     "image": "DelphiCouncil.png"
+  },
+  {
+    "id": "d1000000-0000-4000-8000-0000000000f1",
+    "type": "Location",
+    "name": "Ravensfjord",
+    "description": "The misted sea-inlet the Raven Council calls home. Steep pine-dark slopes shelter the longhouses and the drawn-up longships, while the marsh-flats at its head are where Shali reads the water for omens. Every raid departs from and returns to its gray shore.",
+    "image": null
   }
 ]
