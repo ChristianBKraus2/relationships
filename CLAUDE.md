@@ -88,8 +88,45 @@ installs work independently of the corporate Artifactory proxy.
   violations as warnings instead of exiting.
 - TypeScript strict mode; ESM modules throughout (`"type": "module"`).
 
-## Frontend (not yet implemented)
+## Running the Frontend
 
-Design: `design/design_frontend.md`.
-Stack: React 18 + Vite + `@xyflow/react` + `elkjs` + TanStack Query.
-Will live in `web/`; dev server on port 5173.
+```bash
+cd web
+npm run dev    # Vite dev server, port 5173
+npm run build  # tsc + vite build → dist/
+```
+
+Environment variables (optional):
+
+| Var | Default | Meaning |
+|-----|---------|---------|
+| `VITE_API_BASE_URL` | `http://localhost:3001` | Backend origin |
+
+## Frontend Architecture
+
+Stack: React 18 + TypeScript + Vite + `@xyflow/react` (React Flow) + `elkjs` + TanStack Query.
+
+```
+web/src/
+├── api/            # client.ts (fetch wrapper), graph.ts (typed fetchGraph)
+├── model/          # types.ts, constants.ts (CARD_WIDTH/HEIGHT), transform.ts
+├── hooks/          # useGraph.ts (React Query), useLayoutedElements.ts (ELK)
+├── components/     # GraphView, KnowledgeGraph, EntityCard, FloatingEdge
+└── styles/         # global.css, *.module.css
+```
+
+Key design decisions:
+- **EntityCard** — custom RF node (`type: 'entityCard'`), 300×400 px, header + border in node-type color.
+- **FloatingEdge** — custom RF edge (`type: 'floating'`), straight line center-to-center clipped to node border; `markerEnd` arrow for unidirectional.
+- **ELK layout** — `layered` algorithm, `direction: RIGHT`, runs once on mount via `useLayoutedElements`; `fitView` follows.
+- **ReactFlowProvider** wraps `KnowledgeGraph` in `GraphView` so `useReactFlow()` works inside the same component that renders `<ReactFlow>`.
+
+## Running Both Together
+
+```bash
+# Terminal 1
+cd server && npm run dev   # http://localhost:3001
+
+# Terminal 2
+cd web && npm run dev      # http://localhost:5173
+```
