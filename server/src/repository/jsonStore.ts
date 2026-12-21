@@ -6,14 +6,15 @@ import { z } from 'zod';
  * Load a JSON file and validate it against a Zod schema.
  * Returns an empty array if the file does not exist.
  * Throws if the file exists but is not valid JSON or fails schema validation.
+ * Returns the schema's *output* type, so `.default(...)`/transform results apply.
  */
-export async function loadJsonFile<T>(
+export async function loadJsonFile<S extends z.ZodTypeAny>(
   filePath: string,
-  schema: z.ZodType<T[]>,
-): Promise<T[]> {
+  schema: S,
+): Promise<z.output<S>> {
   if (!existsSync(filePath)) {
     console.warn(`[jsonStore] File not found, treating as empty: ${filePath}`);
-    return [];
+    return [] as z.output<S>;
   }
 
   const raw = await readFile(filePath, 'utf-8');

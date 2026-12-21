@@ -42,13 +42,18 @@ export function useLayoutedElements() {
     };
 
     const layouted = await elk.layout(elkGraph);
+    const positions = new Map(
+      (layouted.children ?? [])
+        .filter((c) => c.x !== undefined && c.y !== undefined)
+        .map((c) => [c.id, { x: c.x as number, y: c.y as number }]),
+    );
 
-    setNodes(
-      nodes.map((n) => {
-        const elkNode = layouted.children?.find((c) => c.id === n.id);
-        return elkNode?.x !== undefined && elkNode?.y !== undefined
-          ? { ...n, position: { x: elkNode.x, y: elkNode.y } }
-          : n;
+    // Functional update: only touch positions, preserving any hidden/selected
+    // flags that visibility effects may have set meanwhile.
+    setNodes((cur) =>
+      cur.map((n) => {
+        const pos = positions.get(n.id);
+        return pos ? { ...n, position: pos } : n;
       }),
     );
 

@@ -5,12 +5,16 @@ import {
   RelationshipsFileSchema,
   NodeTypesFileSchema,
   RelationshipTypesFileSchema,
+  OrganizationTypesFileSchema,
+  LocationTypesFileSchema,
 } from '../domain/schemas.js';
 import type {
   Entity,
   Relationship,
   NodeType,
   RelationshipType,
+  OrganizationType,
+  LocationType,
   EntityResponse,
   NodeTypeResponse,
   RelationshipTypeResponse,
@@ -58,6 +62,8 @@ export interface RepositoryStats {
   relationships: number;
   nodeTypes: number;
   relationshipTypes: number;
+  organizationTypes: number;
+  locationTypes: number;
   loadedAt: Date;
   integrityOk: boolean;
   violations: string[];
@@ -68,17 +74,23 @@ export class DataRepository {
   private relationships: Relationship[] = [];
   private nodeTypes: NodeType[] = [];
   private relationshipTypes: RelationshipType[] = [];
+  private organizationTypes: OrganizationType[] = [];
+  private locationTypes: LocationType[] = [];
 
   // Indexes
   private entitiesById = new Map<string, Entity>();
   private nodeTypesByType = new Map<string, NodeType>();
   private relationshipTypesByType = new Map<string, RelationshipType>();
+  private organizationTypesByType = new Map<string, OrganizationType>();
+  private locationTypesByType = new Map<string, LocationType>();
 
   private stats: RepositoryStats = {
     entities: 0,
     relationships: 0,
     nodeTypes: 0,
     relationshipTypes: 0,
+    organizationTypes: 0,
+    locationTypes: 0,
     loadedAt: new Date(),
     integrityOk: false,
     violations: [],
@@ -99,18 +111,22 @@ export class DataRepository {
   async load(): Promise<void> {
     const p = (name: string) => join(this.dataDir, name);
 
-    const [entities, relationships, nodeTypes, relationshipTypes] =
+    const [entities, relationships, nodeTypes, relationshipTypes, organizationTypes, locationTypes] =
       await Promise.all([
         loadJsonFile(p('entities.json'), EntitiesFileSchema),
         loadJsonFile(p('relationships.json'), RelationshipsFileSchema),
         loadJsonFile(p('node_types.json'), NodeTypesFileSchema),
         loadJsonFile(p('relationship_types.json'), RelationshipTypesFileSchema),
+        loadJsonFile(p('organization_types.json'), OrganizationTypesFileSchema),
+        loadJsonFile(p('location_types.json'), LocationTypesFileSchema),
       ]);
 
     // Build indexes
     const entitiesById = new Map(entities.map((e) => [e.id, e]));
     const nodeTypesByType = new Map(nodeTypes.map((t) => [t.type, t]));
     const relationshipTypesByType = new Map(relationshipTypes.map((t) => [t.type, t]));
+    const organizationTypesByType = new Map(organizationTypes.map((t) => [t.type, t]));
+    const locationTypesByType = new Map(locationTypes.map((t) => [t.type, t]));
 
     // Referential integrity checks
     const violations: string[] = [];
@@ -142,11 +158,46 @@ export class DataRepository {
       seenRelTypes.add(t.type);
     }
 
-    // Entity.type → NodeType
+    // Uniqueness: organization / location type keys
+    const seenOrgTypes = new Set<string>();
+    for (const t of organizationTypes) {
+      if (seenOrgTypes.has(t.type)) {
+        violations.push(`Duplicate OrganizationType.type: ${t.type}`);
+      }
+      seenOrgTypes.add(t.type);
+    }
+    const seenLocTypes = new Set<string>();
+    for (const t of locationTypes) {
+      if (seenLocTypes.has(t.type)) {
+        violations.push(`Duplicate LocationType.type: ${t.type}`);
+      }
+      seenLocTypes.add(t.type);
+    }
+
+    // Entity.type → NodeType, plus subType & age rules
     for (const e of entities) {
       if (!nodeTypesByType.has(e.type)) {
         violations.push(
           `Entity "${e.name}" (${e.id}) has unknown type: "${e.type}"`,
+        );
+      }
+
+      // subType referential integrity (Organization / Location use lookup tables)
+      if (e.type === 'Organization' && e.subType !== null && !organizationTypesByType.has(e.subType)) {
+        violations.push(
+          `Entity "${e.name}" (${e.id}) has unknown Organization subType: "${e.subType}"`,
+        );
+      }
+      if (e.type === 'Location' && e.subType !== null && !locationTypesByType.has(e.subType)) {
+        violations.push(
+          `Entity "${e.name}" (${e.id}) has unknown Location subType: "${e.subType}"`,
+        );
+      }
+
+      // age guard: only persons may carry an age
+      if (e.age !== null && e.type !== 'Person') {
+        violations.push(
+          `Entity "${e.name}" (${e.id}) has age set but is not a Person (type "${e.type}")`,
         );
       }
     }
@@ -180,19 +231,25 @@ export class DataRepository {
     }
 
     // Commit to memory
-    this.entities = entities;
+    this.entities = entities as Entity[];
     this.relationships = relationships;
     this.nodeTypes = nodeTypes;
     this.relationshipTypes = relationshipTypes;
-    this.entitiesById = entitiesById;
+    this.organizationTypes = organizationTypes;
+    this.locationTypes = locationTypes;
+    this.entitiesById = entitiesById as Map<string, Entity>;
     this.nodeTypesByType = nodeTypesByType;
     this.relationshipTypesByType = relationshipTypesByType;
+    this.organizationTypesByType = organizationTypesByType;
+    this.locationTypesByType = locationTypesByType;
 
     this.stats = {
       entities: entities.length,
       relationships: relationships.length,
       nodeTypes: nodeTypes.length,
       relationshipTypes: relationshipTypes.length,
+      organizationTypes: organizationTypes.length,
+      locationTypes: locationTypes.length,
       loadedAt: new Date(),
       integrityOk: violations.length === 0,
       violations,
@@ -254,12 +311,22 @@ export class DataRepository {
     return decorateColor(t);
   }
 
+  getAllOrganizationTypes(): OrganizationType[] {
+    return this.organizationTypes;
+  }
+
+  getAllLocationTypes(): LocationType[] {
+    return this.locationTypes;
+  }
+
   getGraph(imageUrlBase: string): GraphResponse {
     return {
       entities: this.getAllEntities(imageUrlBase),
       relationships: this.getAllRelationships(),
       nodeTypes: this.getAllNodeTypes(),
       relationshipTypes: this.getAllRelationshipTypes(),
+      organizationTypes: this.getAllOrganizationTypes(),
+      locationTypes: this.getAllLocationTypes(),
     };
   }
 }

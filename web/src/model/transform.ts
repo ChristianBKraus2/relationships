@@ -5,6 +5,11 @@ import { CARD_WIDTH, CARD_HEIGHT } from './constants.js';
 export type EntityNode = Node<EntityNodeData, 'entityCard'>;
 export type FloatingEdge = Edge<FloatingEdgeData, 'floating'>;
 
+/** Canonical React Flow edge id for a relationship — shared with the filter logic. */
+export function edgeId(from: string, to: string, type: string): string {
+  return `${from}--${to}--${type}`;
+}
+
 export function transformGraph(graph: GraphResponse): {
   nodes: EntityNode[];
   edges: FloatingEdge[];
@@ -36,7 +41,7 @@ export function transformGraph(graph: GraphResponse): {
     if (!relType) return [];
     return [
       {
-        id: `${rel.from}--${rel.to}--${rel.type}`,
+        id: edgeId(rel.from, rel.to, rel.type),
         source: rel.from,
         target: rel.to,
         type: 'floating' as const,

@@ -4,27 +4,51 @@
     "type": "Person",
     "name": "Shali",
     "description": "Völva and seeress of the Raven clan. The runes painted across her face are said to open her eyes to the threads of fate, and the carved staff on her shoulder is both walking-stick and channel for her galdr. She reads the marsh-waters for omens and counsels the war-band before every raid.",
-    "image": "Priesterin_Shali.jpg"
+    "image": "Priesterin_Shali.jpg",
+    "subType": "Seeress",
+    "age": 42,
+    "attributes": [
+      { "key": "Clan", "value": "Raven" },
+      { "key": "Gift", "value": "Prophecy" },
+      { "key": "Weapon", "value": "Carved staff" }
+    ]
   },
   {
     "id": "e1a2b3c4-0002-4a20-9b00-000000000002",
     "type": "Person",
     "name": "Ragnar Sturlason",
     "description": "Sworn shield of the Raven clan and veteran of a dozen crossings. His horned helm and fur-lined harness mark him as a leader of the front rank. Fierce in the shield-wall yet bound by oath to guard the clan's seeress, he trusts Shali's visions more than his own axe.",
-    "image": "Wikinger.jpg"
+    "image": "Wikinger.jpg",
+    "subType": "Shieldbearer",
+    "age": 48,
+    "attributes": [
+      { "key": "Clan", "value": "Raven" },
+      { "key": "Rank", "value": "Front-rank leader" },
+      { "key": "Weapon", "value": "Bearded axe" }
+    ]
   },
   {
     "id": "c1000000-0000-4000-8000-0000000000a9",
     "type": "Organization",
     "name": "The Raven Council",
     "description": "The seer-clan both Shali and Ragnar are sworn to. Its emblem — the all-seeing eye wreathed in gilded runes — marks a council of völur and oath-warriors who read fate and defend the fjord. The sigil is raised on every longship's sail and burned into the shields of the front rank.",
-    "image": "DelphiCouncil.png"
+    "image": "DelphiCouncil.png",
+    "subType": "Authority",
+    "attributes": [
+      { "key": "Emblem", "value": "All-seeing eye wreathed in runes" },
+      { "key": "Founded", "value": "Three generations past" }
+    ]
   },
   {
     "id": "d1000000-0000-4000-8000-0000000000f1",
     "type": "Location",
     "name": "Ravensfjord",
     "description": "The misted sea-inlet the Raven Council calls home. Steep pine-dark slopes shelter the longhouses and the drawn-up longships, while the marsh-flats at its head are where Shali reads the water for omens. Every raid departs from and returns to its gray shore.",
-    "image": "Sylt.jpg"
+    "image": "Sylt.jpg",
+    "subType": "Village",
+    "attributes": [
+      { "key": "Terrain", "value": "Fjord" },
+      { "key": "Shelter", "value": "Longhouses and longships" }
+    ]
   }
 ]

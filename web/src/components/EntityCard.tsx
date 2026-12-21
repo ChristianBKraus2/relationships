@@ -13,12 +13,12 @@ function isLight(hex: string): boolean {
 }
 
 export function EntityCard({ data }: NodeProps<EntityNode>) {
-  const { entity, nodeType } = data as EntityNodeData;
+  const { entity, nodeType, selected } = data as EntityNodeData;
   const textColor = isLight(nodeType.color.hex) ? '#000000' : '#ffffff';
 
   return (
     <div
-      className={styles.card}
+      className={`${styles.card} ${selected ? styles.selected : ''}`}
       style={
         {
           '--node-color': nodeType.color.hex,
@@ -38,7 +38,10 @@ export function EntityCard({ data }: NodeProps<EntityNode>) {
         style={{ opacity: 0, pointerEvents: 'none' }}
       />
 
-      <header className={styles.header}>{entity.name}</header>
+      <header className={styles.header}>
+        <span className={styles.name}>{entity.name}</span>
+        {entity.subType ? <span className={styles.subType}>{entity.subType}</span> : null}
+      </header>
 
       <div className={styles.body}>
         <div className={styles.imageWrap}>
@@ -56,6 +59,9 @@ export function EntityCard({ data }: NodeProps<EntityNode>) {
             <div className={styles.imagePlaceholder} />
           )}
         </div>
+        {entity.age !== null ? (
+          <div className={styles.age}>Age: {entity.age}</div>
+        ) : null}
         <div className={styles.description}>{entity.description}</div>
       </div>
     </div>
