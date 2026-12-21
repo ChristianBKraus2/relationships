@@ -2,6 +2,14 @@
 # Add specific images back with: git add -f data/images/<file>
 data/images/*
 
+# Portrait-transform source photos (large binaries, same reason as data/images)
+data/images_original/*
+
+# Portrait-transform Python sidecar: local venv, downloaded model, caches
+server/src/transform/py/.venv/
+server/src/transform/py/models/
+**/__pycache__/
+
 # Node
 node_modules/
 
