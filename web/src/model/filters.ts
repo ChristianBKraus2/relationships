@@ -1,5 +1,5 @@
 import type { GraphResponse } from './types.js';
-import { edgeId } from './transform.js';
+import { edgeId } from './constants.js';
 
 /** Maximum hops selectable on the neighborhood slider (PRD §4.1). */
 export const MAX_NEIGHBORHOOD_DISTANCE = 3;

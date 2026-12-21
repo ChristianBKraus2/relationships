@@ -1,14 +1,9 @@
 import { MarkerType, type Node, type Edge } from '@xyflow/react';
 import type { GraphResponse, EntityNodeData, FloatingEdgeData } from './types.js';
-import { CARD_WIDTH, CARD_HEIGHT } from './constants.js';
+import { CARD_WIDTH, CARD_HEIGHT, edgeId } from './constants.js';
 
 export type EntityNode = Node<EntityNodeData, 'entityCard'>;
 export type FloatingEdge = Edge<FloatingEdgeData, 'floating'>;
-
-/** Canonical React Flow edge id for a relationship — shared with the filter logic. */
-export function edgeId(from: string, to: string, type: string): string {
-  return `${from}--${to}--${type}`;
-}
 
 export function transformGraph(graph: GraphResponse): {
   nodes: EntityNode[];
