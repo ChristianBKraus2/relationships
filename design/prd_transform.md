@@ -3,7 +3,8 @@
 This document defines the **product requirements** for a tool that turns ordinary
 photos into uniform, face-centered portrait images. It describes *what* the tool
 does and *why*; the *how* (which external programs do the vision work, module
-layout, invocation details) lives in a companion `design_transform.md`.
+layout, invocation details) lives in a companion
+[design_transform.md](design_transform.md).
 
 The tool belongs to the Relationships project (see [design.md](design.md)) as a
 separate, self-contained part — a new TypeScript package at `server/src/transform`
@@ -167,10 +168,10 @@ sits on top of this library.
 
 ## 7. Open questions (for the design phase)
 
-- **Crown estimation.** MediaPipe landmarks sit on the face (forehead/hairline,
-  chin), not the true top of the head, yet the head-height target is crown→chin.
-  The design must settle how the crown is approximated (e.g. a fixed allowance above
-  the top forehead landmark) so the 60% head-height target is reproducible.
+- *(none outstanding)* — the design is captured in
+  [design_transform.md](design_transform.md). Crown estimation (MediaPipe lands on
+  the face, not the top of the head) is resolved there as a documented, tunable
+  constant.
 
 ## Resolved decisions
 
