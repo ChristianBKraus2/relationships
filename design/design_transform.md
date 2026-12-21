@@ -139,8 +139,9 @@ to **stdout**; logs and fatal errors go to **stderr**.
 ```
 
 Exit code **0** even when some images were skipped (skips are normal results);
-**non-zero** only for fatal start-up failures. `background` is used to pad when the
-ideal crop runs past the source edge (§6.3); default neutral white.
+**non-zero** only for fatal start-up failures. `background` is a defensive canvas
+fill (default neutral white); crops are fit to the image (§6.3) so it is not
+normally visible.
 
 ## 6. Python sidecar (`facecrop.py`)
 
@@ -150,9 +151,19 @@ Per image: read → detect → geometry → crop/scale/encode → write.
 
 - **MediaPipe Face Landmarker** (Tasks API) with `face_landmarker.task`, run in
   IMAGE mode, `num_faces = 2` so "more than one face" can be reported.
-- Zero faces ⇒ `skipped: no_face`; two or more ⇒ `skipped: multiple_faces`; an
-  unreadable/corrupt file ⇒ `skipped: unreadable`. OpenCV reads via `cv2.imread`
-  (BGR); convert to RGB for MediaPipe.
+- **Two-pass detection.** The full frame is detected first at the default
+  confidence. If it yields **no** face — common when the face is small within a
+  busy scene — a fallback pass retries on a fixed set of sub-windows (upper half,
+  center, left, right, lower-center) at a **lower detection confidence (0.25)** with
+  a separate landmarker, and **maps the landmarks back** to full-image coordinates.
+  The first window that hits wins; the retry is logged to stderr. This only runs
+  after a full-frame miss, so already-detected images are unaffected. (Multiple
+  faces on the full frame are reported as `multiple_faces` and do not trigger the
+  fallback.)
+- Zero faces (after the fallback) ⇒ `skipped: no_face`; two or more on the full
+  frame ⇒ `skipped: multiple_faces`; an unreadable/corrupt file ⇒
+  `skipped: unreadable`. OpenCV reads via `cv2.imread` (BGR); convert to RGB for
+  MediaPipe.
 - From the 478-point mesh we take, in source pixels:
   - **eye centers** → their midpoint `E = (ex, ey)` (iris/eye landmark groups),
   - **chin** `yChin` (landmark 152),
@@ -193,9 +204,16 @@ originY = ey - eyeLineFrac * cropH
 
 The source rectangle `(originX, originY, cropW, cropH)` is then resized to `W×H`
 (`cv2.resize`, `INTER_AREA` for downscale / `INTER_CUBIC` for upscale). Horizontal
-centering uses the eye midpoint `ex`. Where the rectangle extends past the source
-bounds, pad with the `background` color via `cv2.copyMakeBorder` so the output is
-**always** exactly `W×H` (PRD §3.2/§3.3). Encode to the requested format
+The source rectangle `(originX, originY, cropW, cropH)` is then **fit to the image**
+(`geometry.fit_to_image`): if it is larger than the source it is **shrunk**
+(preserving the output aspect ratio, anchored on its center) until it fits, then
+**shifted** so it lies fully inside the image bounds. This keeps the output on real
+pixels — the face only slides or zooms as much as the border forces, rather than
+being padded with a background. The fitted rect is resized to `W×H` (`cv2.resize`,
+`INTER_AREA` for downscale / `INTER_CUBIC` for upscale). Horizontal centering uses
+the eye midpoint `ex`. `render` still fills its canvas with `background` as a
+**defensive** measure against rounding, but after `fit_to_image` the crop is
+in-bounds, so padding does not appear in practice. Encode to the requested format
 (`cv2.imwrite` / `imencode`) under the **same filename** into `outputDir`,
 overwriting any existing file (PRD §3.3). Failures here ⇒ `skipped: crop_failed`.
 
@@ -204,13 +222,16 @@ MediaPipe/OpenCV.
 
 ## 7. Installation & environment
 
-Fixed tools (PRD §6): `mediapipe`, `opencv-python-headless` (no GUI deps), `numpy`,
-pinned in `py/requirements.txt`.
+Fixed tools (PRD §6), pinned in `py/requirements.txt`: `mediapipe==0.10.35`
+(ships version-independent `py3-none` wheels), `opencv-python-headless` (no GUI
+deps), `numpy>=2`. The 0.10.35 bump matters: the older cp3x-tagged builds capped at
+Python 3.12, whereas `py3-none` wheels install on **Python 3.10–3.14** (3.13
+verified; 3.14 installs but is less battle-tested).
 
 - **One-time setup**, wired as an npm script `transform:setup` →
   `tsx src/transform/py/setup.ts`, which:
-  1. locates a system Python 3 (`python3` / `python`; require **3.10–3.12**, the
-     MediaPipe 0.10.x wheel range — fail with a clear message otherwise),
+  1. locates a system Python 3.10–3.14, **preferring `py -3.13`** on Windows over a
+     possibly-riskier default (overridable via `TRANSFORM_SETUP_PYTHON`),
   2. creates `py/.venv` (`python -m venv`),
   3. `pip install -r requirements.txt` into it,
   4. downloads `face_landmarker.task` into `py/models/` if absent.
@@ -221,8 +242,10 @@ pinned in `py/requirements.txt`.
 - **Offline:** only setup touches the network (wheels + the model). After setup the
   tool runs fully offline (PRD §3.5). The model file is fetched, not committed.
 - **Preflight:** on first call `sidecar.ts` checks the interpreter exists and runs a
-  quick `python -c "import mediapipe, cv2"`; on failure it rejects with
+  quick `python -c "import mediapipe, cv2, numpy"`; on failure it rejects with
   "run `npm run transform:setup`".
+- **Switching Python version:** a venv is bound to its creating interpreter, so to
+  move between Python versions, delete `py/.venv` and re-run `transform:setup`.
 - **Paths across build:** the sidecar resolves `py/` relative to `import.meta.url`
   (works under `tsx` from `src`). The `build` step copies `src/transform/py` into
   `dist/transform/py` (the `.venv`/`models` live next to the source copy and are not
@@ -260,11 +283,16 @@ large binaries.)
 - **Project-local venv**, pinned `requirements.txt`, interpreter resolved to the
   venv; system Python only needed to create it; offline after setup.
 - **Scale from head height, anchor on the eye line**; `topMarginFrac` is nominal,
-  not enforced (three vertical targets, two DOF).
+  not enforced (three vertical targets, two DOF). Head height defaults to **45%**
+  (zoomed out to show more context around the face).
 - **Crown estimated** as `yBrowTop − 0.30·(yChin − yBrowTop)` — a documented,
   tunable constant (resolves PRD §7).
-- **Out-of-bounds crops padded** with a neutral background so output is always the
-  exact configured size.
+- **Two-pass detection** — full frame at default confidence, then a sub-window
+  retry at 0.25 with landmarks mapped back, so small faces in busy frames are found
+  before reporting `no_face`.
+- **Crops that overrun the image are shrunk then shifted** (`fit_to_image`) to stay
+  on real pixels, rather than padded; `background` padding remains only a defensive
+  fallback.
 - **Same filename in→out**, overwriting; reads `data/images_original`, writes
   `data/images`.
 - **Per-image failures are results** (`skipped` + reason); only fatal setup/sidecar

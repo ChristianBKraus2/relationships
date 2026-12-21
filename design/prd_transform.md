@@ -63,8 +63,11 @@ private photos anywhere and without per-image AI cost.
 
 For each image the tool:
 
-1. **Detects the face** and determines its position and size. (If detection is
-   unreliable, the image is reported — see §3.4 — not silently mis-cropped.)
+1. **Detects the face** and determines its position and size. Detection is
+   best-effort: if the whole-frame pass finds no face (e.g. the face is small within
+   a busy scene), it **retries on focused sub-regions** before giving up. (If no
+   face is found even then, the image is reported — see §3.4 — not silently
+   mis-cropped.)
 2. **Centers** the face horizontally and positions it at a consistent vertical
    place in the frame.
 3. **Normalizes head size** so the face occupies the **same relative proportion**
@@ -78,27 +81,28 @@ This is the "center **and** normalize" behavior the user chose (over mere
 centering): a batch of different photos comes out looking like one consistent set.
 
 **Normalization targets.** To make results reproducible, every output places the
-head at fixed proportions of the output frame, following passport conventions
-(ICAO/US: head ≈ 50–69% of image height, eyes in the upper ~40%) adapted to the
-landscape 592 × 476 card frame:
+head at fixed proportions of the output frame. The proportions are adapted from
+passport conventions (eyes in the upper ~40%) but intentionally **zoomed out** —
+head ~45% of height rather than a strict passport 50–69% — so more of the
+surroundings around the face is shown, within the landscape 592 × 476 card frame:
 
 | Target | Value (fraction of frame) | At 592 × 476 |
 |--------|---------------------------|--------------|
-| Head height (crown → chin) | **60%** of height | ≈ 286 px |
+| Head height (crown → chin) | **45%** of height | ≈ 214 px |
 | Top margin (frame top → crown) | **12%** of height | ≈ 57 px |
 | Eye line (from top edge) | **40%** of height | ≈ 190 px |
 | Face center (horizontal) | **50%** of width (centered) | 296 px |
 
-These are internally consistent: with the crown at 12% and a 60% head height, the
-chin lands at ~72% from the top (leaving ~28% for neck/shoulders), and the eye line
-falls at ~40% — matching passport eye placement. The targets scale with any
-configured output size. (They produce a passport-*style* framing, not a certified
-biometric photo — see §8.)
+These are internally consistent: with the crown near 12% and a 45% head height the
+chin lands around 57% from the top (leaving room for neck/shoulders), and the eye
+line falls at ~40%. The targets scale with any configured output size and are
+adjustable per call. (They produce a portrait framing, not a certified biometric
+photo — see §8.)
 
-When a face is near an edge and the ideal crop would extend past the original
-image, the tool must still produce a correctly sized output (how edges are
-handled — padding vs. best-fit — is a design decision, but the output dimensions
-must always match the configured size).
+When the face is near an edge and the ideal crop would extend past the original
+image, the crop is **shifted** to stay within the image, and if the image is too
+small to contain it, **shrunk** (zoomed in) to fit — so the output always uses real
+pixels, never a padded border, while still matching the configured size.
 
 ### 3.3 Output
 
@@ -189,9 +193,10 @@ These were previously open and are now settled:
   `data/images` is overwritten.)
 - **Technical tools are fixed** — **MediaPipe** for face detection/landmarking and
   **OpenCV** for crop/scale/encode (§6).
-- **Normalization targets are pinned** — head height 60% of frame, top margin 12%,
-  eye line at 40% from the top, face horizontally centered, following passport
-  conventions (§3.2).
+- **Normalization targets are pinned** — head height 45% of frame (zoomed out for
+  context), top margin 12%, eye line at 40% from the top, face horizontally
+  centered (§3.2); crops that would overrun the image are shifted/shrunk to stay on
+  real pixels, never padded.
 
 ## 8. Important limitation (must be surfaced to the user)
 

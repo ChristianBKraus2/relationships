@@ -1,0 +1,9 @@
+# Portrait transform sidecar dependencies (design_transform.md §7).
+# Installed into a project-local venv by `npm run transform:setup`.
+#
+# MediaPipe 0.10.35+ ships version-independent `py3-none` wheels (unlike the old
+# cp3x-tagged 0.10.21), so it installs on Python 3.10–3.14. numpy is unpinned from
+# <2 because Python 3.13/3.14 only have numpy 2.x wheels.
+mediapipe==0.10.35
+opencv-python-headless==5.1.0.95
+numpy>=2
