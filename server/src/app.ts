@@ -11,6 +11,8 @@ import { entitiesRouter } from './routes/entities.js';
 import { relationshipsRouter } from './routes/relationships.js';
 import { nodeTypesRouter } from './routes/nodeTypes.js';
 import { relationshipTypesRouter } from './routes/relationshipTypes.js';
+import { organizationTypesRouter } from './routes/organizationTypes.js';
+import { locationTypesRouter } from './routes/locationTypes.js';
 import { graphRouter } from './routes/graph.js';
 import { NotFoundError, BadRequestError } from './domain/errors.js';
 
@@ -54,6 +56,8 @@ export async function createApp(config: Config): Promise<express.Express> {
   app.use('/api/relationships', relationshipsRouter(repo));
   app.use('/api/node-types', nodeTypesRouter(repo));
   app.use('/api/relationship-types', relationshipTypesRouter(repo));
+  app.use('/api/organization-types', organizationTypesRouter(repo));
+  app.use('/api/location-types', locationTypesRouter(repo));
   app.use('/api/graph', graphRouter(repo, config.imageUrlBase));
 
   // Health
@@ -67,6 +71,8 @@ export async function createApp(config: Config): Promise<express.Express> {
         relationships: stats.relationships,
         nodeTypes: stats.nodeTypes,
         relationshipTypes: stats.relationshipTypes,
+        organizationTypes: stats.organizationTypes,
+        locationTypes: stats.locationTypes,
       },
       integrityOk: stats.integrityOk,
       violations: stats.violations,

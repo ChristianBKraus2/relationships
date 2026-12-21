@@ -1,0 +1,5 @@
+[
+  { "type": "Person", "colorR": 65, "colorG": 105, "colorB": 225 },
+  { "type": "Organization", "colorR": 139, "colorG": 0, "colorB": 0 },
+  { "type": "Location", "colorR": 34, "colorG": 139, "colorB": 34 }
+]

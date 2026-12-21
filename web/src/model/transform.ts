@@ -1,6 +1,6 @@
 import { MarkerType, type Node, type Edge } from '@xyflow/react';
 import type { GraphResponse, EntityNodeData, FloatingEdgeData } from './types.js';
-import { CARD_WIDTH, CARD_HEIGHT } from './constants.js';
+import { CARD_WIDTH, CARD_HEIGHT, edgeId } from './constants.js';
 
 export type EntityNode = Node<EntityNodeData, 'entityCard'>;
 export type FloatingEdge = Edge<FloatingEdgeData, 'floating'>;
@@ -36,7 +36,7 @@ export function transformGraph(graph: GraphResponse): {
     if (!relType) return [];
     return [
       {
-        id: `${rel.from}--${rel.to}--${rel.type}`,
+        id: edgeId(rel.from, rel.to, rel.type),
         source: rel.from,
         target: rel.to,
         type: 'floating' as const,

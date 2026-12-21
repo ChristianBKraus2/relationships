@@ -9,12 +9,21 @@ export interface ColorInfo {
   hex: string;
 }
 
+/** Free-form labelled value, shown only in the detail view. */
+export interface Attribute {
+  key: string;
+  value: string;
+}
+
 export interface Entity {
   id: string;
   type: string;
   name: string;
   description: string;
   image: string | null; // full URL e.g. http://localhost:3001/images/foo.jpg
+  subType: string | null;
+  age: number | null;
+  attributes: Attribute[];
 }
 
 export interface Relationship {
@@ -40,11 +49,21 @@ export interface RelationshipTypeResponse {
   color: ColorInfo;
 }
 
+export interface OrganizationType {
+  type: string;
+}
+
+export interface LocationType {
+  type: string;
+}
+
 export interface GraphResponse {
   entities: Entity[];
   relationships: Relationship[];
   nodeTypes: NodeTypeResponse[];
   relationshipTypes: RelationshipTypeResponse[];
+  organizationTypes: OrganizationType[];
+  locationTypes: LocationType[];
 }
 
 // ---------------------------------------------------------------------------
@@ -55,6 +74,7 @@ export interface GraphResponse {
 export interface EntityNodeData extends Record<string, unknown> {
   entity: Entity;
   nodeType: NodeTypeResponse;
+  selected?: boolean;
 }
 
 export interface FloatingEdgeData extends Record<string, unknown> {
